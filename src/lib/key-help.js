@@ -17,7 +17,7 @@ export const KEY_HELP = {
       ['Resource owner', 'Your own account.'],
       ['Expiration', '<strong>No expiration</strong>, so you never have to make a new one. (If you pick a date, updates stop on that day until you paste a new token.)'],
       ['Repository access', '<strong>Only select repositories</strong>, then pick <code>YOUR-USERNAME/myshelf</code>.'],
-      ['Permissions', 'Open <strong>Repository permissions</strong>, find <strong>Contents</strong> and set it to <strong>Read and write</strong>. GitHub adds <em>Metadata: Read-only</em> by itself. Leave everything else as it is.'],
+      ['Permissions', 'Open <strong>Repository permissions</strong>, find <strong>Contents</strong> and set it to <strong>Read and write</strong>, then find <strong>Workflows</strong> and set it to <strong>Read and write</strong> too. (Workflows lets updates bring in changes to MyShelf’s automatic checks. Without it, GitHub turns down any update that includes one.) GitHub adds <em>Metadata: Read-only</em> by itself. Leave everything else as it is.'],
     ],
     after: [
       'Click <strong>Generate token</strong> and copy it. It starts with <code>github_pat_</code>. GitHub only shows it once.',

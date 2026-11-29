@@ -55,7 +55,8 @@ const navItems = [
   { href: '/friends/', label: 'Friends', icon: 'friends', active: path.startsWith('/friends') },
 ];
 // The bubble menu (phones) also has Manage at the end, so you don't have to scroll to the footer for it.
-const fabItems = [...navItems, { href: '/admin/', label: 'Manage', icon: 'manage', active: path.startsWith('/admin') }];
+// Stats stays out of it to keep the menu short; on phones it's in the footer, next to Manage.
+const fabItems = [...navItems.filter((n) => n.href !== '/stats/'), { href: '/admin/', label: 'Manage', icon: 'manage', active: path.startsWith('/admin') }];
 ---
 <!doctype html>
 <html lang="en" data-theme={theme.mode} data-site-theme={theme.mode} data-accent={theme.accent} style={accentStyle} data-static={Astro.isPrerendered ? '' : undefined} data-progress={site.progress === 'owner' ? 'owner' : undefined}>
@@ -243,7 +244,7 @@ const fabItems = [...navItems, { href: '/admin/', label: 'Manage', icon: 'manage
       nav?.querySelectorAll('a.fab-item').forEach((a) => a.addEventListener('click', () => set(false)));
     </script>
     <footer class="site-footer">
-      <p>{site.title} · <a href="/admin/" class="quiet">Manage</a><span class="install-link"> · <a href="/install/" class="quiet">Add to home screen</a></span>{site.source && <> · <a href={site.source} class="quiet" rel="noopener">Source</a></>}</p>
+      <p>{site.title} · <a href="/admin/" class="quiet">Manage</a> · <a href="/stats/" class="quiet">Stats</a><span class="install-link"> · <a href="/install/" class="quiet">Add to home screen</a></span>{site.source && <> · <a href={site.source} class="quiet" rel="noopener">Source</a></>}</p>
       <!-- Support MyShelf's development (the project's own Ko-fi page). -->
       <div class="kofi">
         <script is:inline src="https://storage.ko-fi.com/cdn/widget/Widget_2.js"></script>

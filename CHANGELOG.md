@@ -2,6 +2,11 @@
 
 The version number lives in `package.json` and shows in **Manage → Settings → Updates**. Bump it with each release.
 
+## 0.9.9 (Nov 2026)
+
+- **Stats moved to the bottom of the page on phones.** The bubble menu was getting long, so Stats now lives in the footer of every page, next to Manage and Source. On a computer it's still in the menu at the top too.
+- **Fixed: the API key guide left out the Workflows permission.** The GitHub token steps on `/help/api-keys/` only said to set *Contents* to *Read and write*. They now also say to set **Workflows** to **Read and write**, matching setup Step 4 and the hint in Manage → Settings. If you made your token from the guide, please add Workflows now (see the 0.9.8 notes below for how).
+
 ## 0.9.8 (Nov 2026)
 
 - **Import from Goodreads, Letterboxd and BoardGameGeek.** New in Manage → Settings → *Import from other apps*. Pick where you're coming from and follow the three short steps: **Goodreads** takes your library export (.csv), **Letterboxd** takes your data export (the .zip, no need to unzip it), and **BoardGameGeek** just needs your username. You see what was found and can untick groups you don't want, like 400 want-to-reads. Star ratings, dates, reviews, owned copies and shelves or tags come along (custom Goodreads shelves become tags, BGG ratings out of 10 are halved into stars). Leave *Look up covers and details* on to fetch covers, descriptions and details the same way adding by hand does (Letterboxd films need your TMDB key, BoardGameGeek needs your BGG token). You can also make everything you import friends-only or private. Anything already on your shelf is skipped, so you can stop an import and run it again later to bring in the rest.
