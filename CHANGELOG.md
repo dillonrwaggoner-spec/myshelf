@@ -4,6 +4,7 @@ The version number lives in `package.json` and shows in **Manage → Settings �
 
 ## 0.9.9 (Nov 2026)
 
+- **Save a collection as a picture.** Every collection page now has **Save as image** at the bottom, like the Stats page. It makes a tall picture of that shelf in your site's colours, with every item standing cover-out on glossy shelves. A small collection gets big covers, and bigger ones shrink to fit as many as possible, in your shelf order. If a collection is too big to fit, the picture says how many it shows. On a phone it opens the share sheet.
 - **Stats moved to the bottom of the page on phones.** The bubble menu was getting long, so Stats now lives in the footer of every page, next to Manage and Source. On a computer it's still in the menu at the top too.
 - **Fixed: the API key guide left out the Workflows permission.** The GitHub token steps on `/help/api-keys/` only said to set *Contents* to *Read and write*. They now also say to set **Workflows** to **Read and write**, matching setup Step 4 and the hint in Manage → Settings. If you made your token from the guide, please add Workflows now (see the 0.9.8 notes below for how).
 - **Tidier key links in Manage → Settings → API keys.** Under each service, only the site name is a link now (*Get a key:* is plain text), and *What to fill in on their form* sits on its own line underneath.
