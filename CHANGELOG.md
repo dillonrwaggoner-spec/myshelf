@@ -2,6 +2,10 @@
 
 The version number lives in `package.json` and shows in **Manage → Settings → Updates**. Bump it with each release.
 
+## 0.9.8 (Nov 2026)
+
+- **Add MyShelf to your home screen.** A new *Add to home screen* page (linked at the bottom of every page) shows how to put your site on your phone's home screen, so it opens like an app: its own icon, full screen, no address bar. It has step-by-step instructions for iPhone and iPad (Safari, including the new iOS 26 menus), Android (Chrome, Samsung Internet, Edge and Firefox) and computers, and opens the right ones for the device you're on. In browsers that can install in one tap, it shows an *Install* button. Visitors can use it too, to keep your shelves on their own phone. The link hides itself once you're using the app.
+
 ## 0.9.7 (Nov 2026)
 
 - **Automatic updates.** Once a day your site checks for a new version of MyShelf and installs it, the same as clicking **Update now**. It only installs finished versions, never half-done changes in between. It's on unless you turn it off: Manage → Settings → Updates → *Update automatically*. That page also shows when it last checked and what happened. It needs your GitHub token (setup Step 4), like Update now does. This is the last version you'll have to install by hand.

@@ -241,7 +241,7 @@ const fabItems = [...navItems, { href: '/admin/', label: 'Manage', icon: 'manage
       nav?.querySelectorAll('a.fab-item').forEach((a) => a.addEventListener('click', () => set(false)));
     </script>
     <footer class="site-footer">
-      <p>{site.title} · <a href="/admin/" class="quiet">Manage</a>{site.source && <> · <a href={site.source} class="quiet" rel="noopener">Source</a></>}</p>
+      <p>{site.title} · <a href="/admin/" class="quiet">Manage</a><span class="install-link"> · <a href="/install/" class="quiet">Add to home screen</a></span>{site.source && <> · <a href={site.source} class="quiet" rel="noopener">Source</a></>}</p>
       <!-- Support MyShelf's development (the project's own Ko-fi page). -->
       <div class="kofi">
         <script is:inline src="https://storage.ko-fi.com/cdn/widget/Widget_2.js"></script>
