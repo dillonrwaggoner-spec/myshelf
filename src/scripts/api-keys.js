@@ -35,10 +35,11 @@ function fieldRow(f) {
 function helpLine(id) {
   const h = KEY_HELP[id];
   if (!h) return '';
-  const get = h.get ? `<a href="${esc(h.get.href)}" target="_blank" rel="noopener">Get a key: ${esc(h.get.label)} ↗</a>` : '';
-  const how = (h.form || h.see) ? `<a href="${HELP_PATH}#${esc(h.see || id)}" target="_blank" rel="noopener">What to fill in on their form</a>` : '';
+  // Only the destination is a link; "Get a key:" is plain text. The form help goes on its own line below.
+  const get = h.get ? `<span class="key-help-line">Get a key: <a href="${esc(h.get.href)}" target="_blank" rel="noopener">${esc(h.get.label)} ↗</a></span>` : '';
+  const how = (h.form || h.see) ? `<span class="key-help-line"><a href="${HELP_PATH}#${esc(h.see || id)}" target="_blank" rel="noopener">What to fill in on their form</a></span>` : '';
   const parts = [get, how].filter(Boolean);
-  return parts.length ? `<p class="key-help small">${parts.join('<span aria-hidden="true"> · </span>')}</p>` : '';
+  return parts.length ? `<p class="key-help small">${parts.join('')}</p>` : '';
 }
 
 function render() {

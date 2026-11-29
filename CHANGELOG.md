@@ -6,6 +6,7 @@ The version number lives in `package.json` and shows in **Manage → Settings �
 
 - **Stats moved to the bottom of the page on phones.** The bubble menu was getting long, so Stats now lives in the footer of every page, next to Manage and Source. On a computer it's still in the menu at the top too.
 - **Fixed: the API key guide left out the Workflows permission.** The GitHub token steps on `/help/api-keys/` only said to set *Contents* to *Read and write*. They now also say to set **Workflows** to **Read and write**, matching setup Step 4 and the hint in Manage → Settings. If you made your token from the guide, please add Workflows now (see the 0.9.8 notes below for how).
+- **Tidier key links in Manage → Settings → API keys.** Under each service, only the site name is a link now (*Get a key:* is plain text), and *What to fill in on their form* sits on its own line underneath.
 
 ## 0.9.8 (Nov 2026)
 

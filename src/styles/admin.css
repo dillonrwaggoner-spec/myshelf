@@ -384,6 +384,7 @@ html.embed .editor::backdrop { background: transparent; }
 .key-head h3 { margin: 0 0 4px; font-size: 1rem; }
 .key-help { margin: 0 0 4px; color: var(--ink-soft); }
 .key-help a { color: var(--accent-ink); }
+.key-help-line { display: block; }
 .key-row { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 4px 12px; align-items: center; padding: 6px 0; }
 .key-row label { font-weight: 600; font-size: 0.9rem; }
 .key-name { font-size: 0.75rem; font-weight: 400; color: var(--ink-soft); }
