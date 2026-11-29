@@ -50,6 +50,8 @@ textarea { resize: vertical; line-height: 1.5; }
 .okay { color: #a8d5a2; }
 
 .type-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.type-picker .imp-src { font: inherit; cursor: pointer; border: 1px solid #d5c6a8; background: transparent; color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 0.9rem; }
+.type-picker .imp-src.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .type-btn { font: inherit; cursor: pointer; border: 1px solid #d5c6a8; background: transparent; color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 0.9rem; }
 .type-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
@@ -500,3 +502,13 @@ html.embed .editor::backdrop { background: transparent; }
 .debug-msg { margin-top: 3px; overflow-wrap: anywhere; }
 .debug-entries pre { margin: 4px 0 0; padding: 8px; font-size: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; background: rgba(127, 127, 127, 0.1); border-radius: 6px; }
 .debug-log .row { gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* Import from other apps */
+.imp-step { margin: 12px 0 4px; }
+.imp-how { margin: 0 0 10px; padding-left: 1.3em; color: var(--ink-soft); line-height: 1.6; }
+#imp-review { margin-top: 10px; padding: 12px 14px; border: 1px solid #e2d6bd; border-radius: 10px; background: #fffaf0; }
+#imp-review p { margin: 0; }
+#imp-review label:not(.check) { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+#imp-progress { width: 100%; height: 10px; accent-color: var(--accent); }
+#imp-problems ul { margin: 6px 0 0; padding-left: 1.2em; }
+#imp-stop[hidden] { display: none; }

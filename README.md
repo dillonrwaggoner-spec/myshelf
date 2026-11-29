@@ -143,7 +143,7 @@ Sign in at `/admin/` (the **Manage** link in your site's footer).
 - **Library:** everything you've added. Edit, delete, or recommend to a friend.
 - **Collections:** your shelves. Some fill themselves (like *Currently* or *Recently Finished*), and others you fill by hand. Drag them into order.
 - **Friends:** your address to share, friend requests, and your inbox.
-- **Settings:** your site's name, the Shelves page heading, which media it shows, light or dark look and accent colour, shelf decorations (up to three images on top of the bookcase), API keys, updates, and backups.
+- **Settings:** your site's name, the Shelves page heading, which media it shows, light or dark look and accent colour, shelf decorations (up to three images on top of the bookcase), API keys, updates, backups, and importing from Goodreads, Letterboxd and BoardGameGeek.
 
 On your site itself, when you're signed in:
 
@@ -154,6 +154,8 @@ On your site itself, when you're signed in:
 **Who can see it:** each item can be *Everyone*, *Friends only*, or *Only me*. Only *Everyone* items show on your public pages.
 
 **Back up now and then:** **Settings → Download backup** saves everything as one file. **Restore from backup** brings it back, on this site or a new one.
+
+**Coming from another app?** **Settings → Import from other apps** brings in your Goodreads library, your Letterboxd films and your BoardGameGeek collection, with ratings, dates and reviews.
 
 ## Friends
 

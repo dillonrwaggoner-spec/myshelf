@@ -250,6 +250,60 @@ const typesJson = JSON.stringify(TYPES);
             <label class="btn ghost file-btn">⤒ Restore from backup… <input id="restore-file" type="file" accept="application/json,.json" hidden /></label>
           </div>
           <p id="restore-msg" class="muted small"></p>
+          <h2 id="import-apps">Import from other apps</h2>
+          <p class="muted">Bring in what you’ve logged elsewhere. Entries already on your shelf are skipped, so it’s safe to run an import again (or pick up where a stopped one left off).</p>
+          <div class="type-picker" id="imp-sources" role="tablist">
+            <button type="button" class="imp-src" data-src="goodreads">📚 Goodreads</button>
+            <button type="button" class="imp-src" data-src="letterboxd">🎬 Letterboxd</button>
+            <button type="button" class="imp-src" data-src="bgg">🎲 BoardGameGeek</button>
+          </div>
+          <div class="imp-step" data-for="goodreads" hidden>
+            <ol class="imp-how small">
+              <li>On Goodreads, open <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener">My Books → Import and export</a>.</li>
+              <li>Click <strong>Export Library</strong>, wait for the link to appear under it, and download the <code>.csv</code> file.</li>
+              <li>Pick that file here.</li>
+            </ol>
+            <label class="btn ghost file-btn">⤒ Choose Goodreads CSV… <input id="imp-goodreads-file" type="file" accept=".csv,text/csv" hidden /></label>
+            <p class="muted small">Your shelves, star ratings, dates read, reviews and owned copies come along. Custom shelves become tags.</p>
+          </div>
+          <div class="imp-step" data-for="letterboxd" hidden>
+            <ol class="imp-how small">
+              <li>On Letterboxd, open <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">Settings → Data</a>.</li>
+              <li>Click <strong>Export your data</strong> and download the <code>.zip</code> file.</li>
+              <li>Pick the zip here (no need to unzip it). Single CSVs from it, like <code>diary.csv</code>, work too.</li>
+            </ol>
+            <label class="btn ghost file-btn">⤒ Choose Letterboxd export… <input id="imp-letterboxd-file" type="file" accept=".zip,.csv,application/zip,text/csv" multiple hidden /></label>
+            <p class="muted small">Films you watched, your watchlist, ratings, diary dates, tags and reviews come along. Covers and details come from TMDB, so add your TMDB key first.</p>
+          </div>
+          <div class="imp-step" data-for="bgg" hidden>
+            <p class="muted small">Type your BoardGameGeek username. Games you’ve played or rated are marked <em>Played</em>; games you own but haven’t played, and your want-to-play and wishlist games, are marked <em>Want to play</em>. Your ratings (out of 10) are halved into stars. Needs your BGG token in API keys above.</p>
+            <form class="row" id="imp-bgg-form">
+              <input id="imp-bgg-user" type="text" placeholder="BGG username" autocomplete="off" />
+              <button class="btn ghost" type="submit">Get my collection</button>
+            </form>
+          </div>
+          <div id="imp-review" hidden>
+            <p id="imp-summary"></p>
+            <div class="row" id="imp-statuses"></div>
+            <div class="row">
+              <label class="check"><input type="checkbox" id="imp-lookup" checked /> Look up covers and details <span class="muted small">(slower)</span></label>
+              <label>Who can see them
+                <select id="imp-visibility">
+                  <option value="public">Everyone</option>
+                  <option value="friends">Friends</option>
+                  <option value="private">Only me</option>
+                </select>
+              </label>
+            </div>
+            <div class="row">
+              <button class="btn primary" type="button" id="imp-start">Import</button>
+              <button class="btn ghost" type="button" id="imp-stop" hidden>Stop</button>
+              <button class="btn ghost" type="button" id="imp-cancel">Cancel</button>
+            </div>
+            <progress id="imp-progress" max="1" value="0" hidden></progress>
+          </div>
+          <p id="imp-msg" class="muted small"></p>
+          <details id="imp-problems" class="small" hidden><summary></summary><ul></ul></details>
           <h2 id="debug-heading">Debug log</h2>
           <p class="muted">Recent errors on your site and in this browser, for troubleshooting. <strong>Copy all</strong> gives you text to paste into a bug report. If you can’t sign in, the sign-in screen has a <em>Having trouble?</em> link with the health check and this browser’s log.</p>
           <div id="debug-log" class="debug-log"></div>
@@ -390,6 +444,7 @@ const typesJson = JSON.stringify(TYPES);
     import '../../scripts/api-keys.js';
     import '../../scripts/update-banner.js';
     import '../../scripts/debug-log.js';
+    import '../../scripts/import-apps.js';
     import { enableMentionPicker } from '../../scripts/mention-picker.js';
     enableMentionPicker();
   </script>

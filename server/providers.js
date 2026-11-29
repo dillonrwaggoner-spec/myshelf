@@ -611,6 +611,23 @@ async function bgg(env, path) {
   throw new HttpError(504, 'BoardGameGeek is busy — try again in a moment.');
 }
 
+/**
+ * Someone's BGG collection of base games (expansions live inside their base game here), with ratings. BGG builds big collections in the
+ * background and answers 202 until it's ready, so this returns { queued: true } then; ask again a few seconds later.
+ */
+export async function bggCollectionXml(env, username) {
+  const headers = { 'user-agent': userAgent(env) };
+  if (env.BGG_TOKEN) headers.authorization = `Bearer ${env.BGG_TOKEN}`;
+  const res = await fetch(`https://boardgamegeek.com/xmlapi2/collection?username=${encodeURIComponent(username)}&stats=1&excludesubtype=boardgameexpansion`, { headers });
+  if (res.status === 202) return { queued: true };
+  if (res.status === 401 || res.status === 403) {
+    throw new HttpError(502, 'BoardGameGeek refused the request. Add your BGG token in Manage → Settings → API keys (register an app at boardgamegeek.com/applications).');
+  }
+  if (res.status === 429) return { queued: true };
+  if (!res.ok) throw new HttpError(502, `BoardGameGeek failed (${res.status})`);
+  return { xml: await res.text() };
+}
+
 /** BGG things → search results, in the order given. */
 async function bggResults(env, hits) {
   if (!hits.length) return [];
