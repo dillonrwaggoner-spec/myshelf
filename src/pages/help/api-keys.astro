@@ -1,0 +1,74 @@
+---
+// How to get each API key, and what to answer on each service's sign-up form. Linked from Manage → Settings → API keys.
+import Base from '../../layouts/Base.astro';
+import { KEY_HELP, HELP_ORDER } from '../../lib/key-help.js';
+import '../../styles/help.css';
+export const prerender = true;
+
+const sections = HELP_ORDER.map((id) => ({ id, ...KEY_HELP[id] }));
+---
+<Base title="Getting API keys" description="Where to get each API key MyShelf uses, and what to fill in on each sign-up form.">
+  <section class="page-head">
+    <p class="eyebrow"><a href="/admin/#api-keys">← Back to API keys</a></p>
+    <h1>Getting API keys</h1>
+    <p class="lede">API keys are free passes that let MyShelf look things up in other sites’ databases. <strong>You only need keys for the kinds of media you track</strong>, and books work without any. Each one takes a few minutes. Paste them into <a href="/admin/#api-keys">Manage → Settings → API keys</a>; MyShelf tests each one when you save it.</p>
+  </section>
+
+  <nav class="help-toc" aria-label="Services">
+    {sections.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}
+  </nav>
+
+  <div class="help-body">
+    {sections.map((s) => (
+      <section class="help-card" id={s.id} aria-labelledby={`${s.id}-h`}>
+        <h2 id={`${s.id}-h`}>{s.title}</h2>
+        <p class="help-why">{s.why}</p>
+        {s.get && <p><a class="help-get" href={s.get.href} target="_blank" rel="noopener">Open {s.get.label} ↗</a></p>}
+
+        {s.before?.length > 0 && (
+          <>
+            <h3>Before the form</h3>
+            <ol>{s.before.map((step) => <li set:html={step} />)}</ol>
+          </>
+        )}
+
+        {s.form?.length > 0 && (
+          <>
+            <h3>What to fill in</h3>
+            <table class="help-form">
+              <thead><tr><th scope="col">On their form</th><th scope="col">What to put</th></tr></thead>
+              <tbody>{s.form.map(([field, answer]) => <tr><th scope="row">{field}</th><td set:html={answer} /></tr>)}</tbody>
+            </table>
+          </>
+        )}
+
+        {s.shots?.map((shot) => (
+          <figure class="help-shot">
+            <img src={shot.src} alt={shot.alt} loading="lazy" />
+            {shot.caption && <figcaption>{shot.caption}</figcaption>}
+          </figure>
+        ))}
+
+        {s.after?.length > 0 && (
+          <>
+            <h3>After the form</h3>
+            <ol>{s.after.map((step) => <li set:html={step} />)}</ol>
+          </>
+        )}
+
+        {s.id === 'googlebooks' && (
+          <p class="help-note" id="youtube">Want a separate key just for YouTube? Make a second key the same way, restricted to <strong>YouTube Data API v3</strong>, and paste it into <strong>YouTube search</strong>.</p>
+        )}
+      </section>
+    ))}
+
+    <section class="help-card">
+      <h2>Something not working?</h2>
+      <ul>
+        <li>Click <strong>Test</strong> next to the service in <a href="/admin/#api-keys">API keys</a>. The message says what the service didn’t like.</li>
+        <li>Copied the wrong value? TMDB has two (use the long <em>Read Access Token</em>), and Twitch and Spotify need both the Client ID and the Client Secret.</li>
+        <li>The forms on these sites change now and then. If a field here doesn’t match what you see, pick the closest answer: personal, non-commercial, low traffic.</li>
+      </ul>
+    </section>
+  </div>
+</Base>

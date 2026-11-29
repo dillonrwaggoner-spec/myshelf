@@ -1,6 +1,14 @@
 {
   "announcements": [
     {
+      "id": "2026-11-token-workflows",
+      "message": "Please add the Workflows permission to your MyShelf GitHub token (set it to Read and write) so upcoming updates keep installing on their own. It takes a minute.",
+      "link": "https://github.com/lexjudex/myshelf/blob/main/CHANGELOG.md#098-nov-2026",
+      "linkText": "How to",
+      "until": "2027-03-31",
+      "below": "0.9.9"
+    },
+    {
       "id": "2026-11-auto-updates",
       "message": "MyShelf 0.9.7 is out: automatic updates, a sliding info bar under every shelf, emoji reactions on comments, and more. Update once by hand and future versions install themselves.",
       "link": "https://github.com/lexjudex/myshelf/blob/main/CHANGELOG.md",

@@ -52,7 +52,7 @@ This lets your site update itself when new versions of MyShelf come out, with on
 1. Open [GitHub → New fine-grained token](https://github.com/settings/personal-access-tokens/new).
 2. **Token name:** `MyShelf updates`. **Expiration:** choose **No expiration**, so you never have to make a new one.
 3. **Repository access:** choose **Only select repositories**, then pick **YOUR-USERNAME/myshelf**.
-4. **Permissions:** open **Repository permissions**, find **Contents**, and set it to **Read and write**.
+4. **Permissions:** open **Repository permissions**, find **Contents**, and set it to **Read and write**. Then find **Workflows** and set it to **Read and write** too. (Workflows lets updates bring in changes to MyShelf's automatic checks. Without it, GitHub turns down any update that includes one.)
 5. Click **Generate token** and copy it. GitHub only shows it once, so keep this tab open for Step 5.
 
 ### Step 5: Sign in to your site
@@ -72,6 +72,8 @@ Your site is live. 🎉 Add API keys next so searching can find your movies, gam
 API keys are free passes that let MyShelf look things up in other sites' databases. **You only need keys for the kinds of media you track.** Books work without any key. To hide a kind of media you don't use, untick it in **Settings → Media on your site**.
 
 Paste each key into **Manage → Settings → API keys** on your site and click **Save**. MyShelf tests it right away. Keys are stored encrypted, and nobody (including your friends) can see them.
+
+Each service in **API keys** links to where you get its key, and your site has a guide at `/help/api-keys/` that says what to answer on each sign-up form.
 
 #### Movies & TV: TMDB
 
@@ -143,7 +145,7 @@ Sign in at `/admin/` (the **Manage** link in your site's footer).
 - **Library:** everything you've added. Edit, delete, or recommend to a friend.
 - **Collections:** your shelves. Some fill themselves (like *Currently* or *Recently Finished*), and others you fill by hand. Drag them into order.
 - **Friends:** your address to share, friend requests, and your inbox.
-- **Settings:** your site's name, the Shelves page heading, which media it shows, light or dark look and accent colour, shelf decorations (up to three images on top of the bookcase), API keys, updates, and backups.
+- **Settings:** your site's name, the Shelves page heading, which media it shows, light or dark look and accent colour, shelf decorations (up to three images on top of the bookcase), API keys, updates, backups, and importing from Goodreads, Letterboxd and BoardGameGeek.
 
 On your site itself, when you're signed in:
 
@@ -154,6 +156,8 @@ On your site itself, when you're signed in:
 **Who can see it:** each item can be *Everyone*, *Friends only*, or *Only me*. Only *Everyone* items show on your public pages.
 
 **Back up now and then:** **Settings → Download backup** saves everything as one file. **Restore from backup** brings it back, on this site or a new one.
+
+**Coming from another app?** **Settings → Import from other apps** brings in your Goodreads library, your Letterboxd films and your BoardGameGeek collection, with ratings, dates and reviews.
 
 ## Friends
 
@@ -255,7 +259,7 @@ Each item is JSON in D1 (and in **Download backup**):
 
 ```
 wrangler.jsonc          Worker config: D1 + KV bindings (created on first deploy)
-src/pages/              home, /shelf/[slug], /type/[type], /item/[slug], /journal, /friends, /admin, /img/[name]
+src/pages/              home, /shelf/[slug], /type/[type], /item/[slug], /journal, /stats/[year], /friends, /admin, /img/[name]
 src/pages/api/          admin API (search, save, delete, collections, friends, keys, site, export, restore, …)
 src/pages/federation/   friends protocol endpoints; /.well-known/myshelf is in src/pages/[wellknown]/
 src/middleware.js       locks /api/* behind ADMIN_TOKEN and loads saved API keys

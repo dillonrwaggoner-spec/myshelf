@@ -4,7 +4,9 @@
 //
 // Which repository: the GITHUB_REPO variable ("you/myshelf") if set, otherwise the Source code link in
 // Settings. Both checking and syncing use a GITHUB_TOKEN secret: a fine-grained token for just that
-// repository with "Contents: Read and write". (Without one, GitHub's shared rate limit for Cloudflare's
+// repository with "Contents: Read and write" and "Workflows: Read and write". (Workflows lets the sync bring in
+// changes to the project's automatic checks in .github/workflows; GitHub refuses the whole sync without it.)
+// (Without one, GitHub's shared rate limit for Cloudflare's
 // addresses runs out quickly, so we don't try.)
 import { getSite } from './site.js';
 import { HttpError } from './util.js';
@@ -79,6 +81,10 @@ async function check(env) {
   };
 }
 
+// GitHub won't let a token change files in .github/workflows (the project's automatic checks) unless it has the
+// Workflows permission, and turns down the whole sync when a new version touches one.
+const WORKFLOWS_HINT = 'This update changes the project’s automatic checks, and GitHub needs one more permission on your token for that. On GitHub, open Settings → Developer settings → Fine-grained tokens, open your MyShelf token, set “Workflows” to “Read and write” under Repository permissions, and save. Then try again. (Or use Sync fork on your repository’s GitHub page.)';
+
 /** Pull in the original's new commits, like GitHub's "Sync fork → Update branch". */
 export async function syncUpdates(env) {
   if (!env.GITHUB_TOKEN) throw new HttpError(400, 'Add a GitHub token in Manage → Settings → API keys to update from here.');
@@ -88,9 +94,10 @@ export async function syncUpdates(env) {
 
   const res = await gh(env, `/repos/${now.repo}/merge-upstream`, { method: 'POST', body: { branch: now.branch } });
   if (res.status === 200) return { ok: true, updated: true, message: res.data.message || 'Updated.' };
+  if (/workflow/i.test(res.data.message || '')) throw new HttpError(403, WORKFLOWS_HINT);
   if (res.status === 409) throw new HttpError(409, 'Your copy has its own changes that clash with the new version. Open your repository on GitHub and use Sync fork there to sort it out.');
   if (res.status === 401 || res.status === 403 || res.status === 404) {
-    throw new HttpError(403, 'GitHub turned the token down. It needs “Contents: Read and write” on your MyShelf repository and must not be expired.');
+    throw new HttpError(403, 'GitHub turned the token down. It needs “Contents: Read and write” and “Workflows: Read and write” on your MyShelf repository and must not be expired.');
   }
   throw new HttpError(502, res.data.message || `GitHub answered ${res.status}`);
 }
