@@ -64,7 +64,7 @@ test('health check: yes/no answers, no secrets', async () => {
 });
 
 // ── automatic updates ──
-function mockGitHub({ upstreamVersion = '9.9.9', ahead = 2, merge = 200 } = {}) {
+function mockGitHub({ upstreamVersion = '9.9.9', ahead = 2, merge = 200, mergeMessage = 'conflict' } = {}) {
   const calls = [];
   globalThis.fetch = async (url, init = {}) => {
     url = String(url);
@@ -73,7 +73,7 @@ function mockGitHub({ upstreamVersion = '9.9.9', ahead = 2, merge = 200 } = {}) 
     if (url.endsWith('/repos/me/myshelf')) return ok({ fork: true, default_branch: 'main', parent: { full_name: 'lexjudex/myshelf', default_branch: 'main' } });
     if (url.includes('/compare/')) return ok({ ahead_by: ahead, behind_by: 0, commits: Array.from({ length: ahead }, (_, i) => ({ parents: [{}], commit: { message: `change ${i}`, committer: { date: '2026-11-26T00:00:00Z' } } })) });
     if (url.includes('/contents/package.json')) return ok({ content: btoa(JSON.stringify({ version: upstreamVersion })) });
-    if (url.endsWith('/merge-upstream')) return ok(merge === 200 ? { message: 'Merged' } : { message: 'conflict' }, merge);
+    if (url.endsWith('/merge-upstream')) return ok(merge === 200 ? { message: 'Merged' } : { message: mergeMessage }, merge);
     return new Response('not mocked', { status: 599 });
   };
   return calls;
@@ -92,6 +92,14 @@ test('auto-update: on by default, installs a new version and logs it', async () 
   const logs = await listLogs(env);
   assert.equal(logs[0].level, 'info');
   assert.match(logs[0].message, /to 9\.9\.9/);
+});
+
+test('update: a token without Workflows permission gets told how to fix it', async () => {
+  const env = ghEnv();
+  mockGitHub({ merge: 422, mergeMessage: "refusing to allow a Personal Access Token to create or update workflow `.github/workflows/ci.yml` without `workflows` permission" });
+  const r = await runAutoUpdate(env);
+  assert.equal(r.result, 'failed');
+  assert.match(r.message, /“Workflows” to “Read and write”/);
 });
 
 test('auto-update: waits for a new version number, not every commit', async () => {

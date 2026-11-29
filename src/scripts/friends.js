@@ -324,7 +324,7 @@ function applyTypes(types) {
 // ───────── updates (Settings) ─────────
 const ghLink = (repo) => `<a href="https://github.com/${esc(repo)}" target="_blank" rel="noopener">${esc(repo)}</a>`;
 const SOURCE_HINT = 'If you set up MyShelf by forking it, put your fork’s address (like <code>https://github.com/you/myshelf</code>) in <strong>Source code link</strong> above and save.';
-const TOKEN_HINT = (repo) => `To check for and install updates from here, add a GitHub token under <a href="#api-keys" data-goto-keys>API keys</a> below: a fine-grained token for just ${ghLink(repo)} with <em>Contents: Read and write</em>. Until then, use <strong>Sync fork</strong> on your repository’s GitHub page.`;
+const TOKEN_HINT = (repo) => `To check for and install updates from here, add a GitHub token under <a href="#api-keys" data-goto-keys>API keys</a> below: a fine-grained token for just ${ghLink(repo)} with <em>Contents: Read and write</em> and <em>Workflows: Read and write</em>. Until then, use <strong>Sync fork</strong> on your repository’s GitHub page.`;
 function renderVersion(v) {
   if (!v?.version) return;
   const bits = [v.commit && `<code>${esc(v.commit)}</code>`, v.built && `built ${fmt(v.built)}`].filter(Boolean);

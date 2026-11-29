@@ -52,7 +52,7 @@ This lets your site update itself when new versions of MyShelf come out, with on
 1. Open [GitHub → New fine-grained token](https://github.com/settings/personal-access-tokens/new).
 2. **Token name:** `MyShelf updates`. **Expiration:** choose **No expiration**, so you never have to make a new one.
 3. **Repository access:** choose **Only select repositories**, then pick **YOUR-USERNAME/myshelf**.
-4. **Permissions:** open **Repository permissions**, find **Contents**, and set it to **Read and write**.
+4. **Permissions:** open **Repository permissions**, find **Contents**, and set it to **Read and write**. Then find **Workflows** and set it to **Read and write** too. (Workflows lets updates bring in changes to MyShelf's automatic checks. Without it, GitHub turns down any update that includes one.)
 5. Click **Generate token** and copy it. GitHub only shows it once, so keep this tab open for Step 5.
 
 ### Step 5: Sign in to your site

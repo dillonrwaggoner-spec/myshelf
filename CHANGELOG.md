@@ -2,6 +2,10 @@
 
 The version number lives in `package.json` and shows in **Manage → Settings → Updates**. Bump it with each release.
 
+## 0.9.8 (Nov 2026)
+
+- **One more permission for your GitHub token, please.** MyShelf is getting automatic checks that test every change before it's released. GitHub only lets your site install updates that touch those checks if your token has the **Workflows** permission. Take a minute to add it now so future updates keep installing on their own: on GitHub, open **Settings → Developer settings → Personal access tokens → Fine-grained tokens**, click your MyShelf token, find **Workflows** under Repository permissions, set it to **Read and write**, and click **Update**. If an update ever needs it and it's missing, Manage → Settings → Updates now tells you exactly this instead of showing GitHub's error.
+
 ## 0.9.7 (Nov 2026)
 
 - **Automatic updates.** Once a day your site checks for a new version of MyShelf and installs it, the same as clicking **Update now**. It only installs finished versions, never half-done changes in between. It's on unless you turn it off: Manage → Settings → Updates → *Update automatically*. That page also shows when it last checked and what happened. It needs your GitHub token (setup Step 4), like Update now does. This is the last version you'll have to install by hand.
