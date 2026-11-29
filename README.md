@@ -73,6 +73,8 @@ API keys are free passes that let MyShelf look things up in other sites' databas
 
 Paste each key into **Manage → Settings → API keys** on your site and click **Save**. MyShelf tests it right away. Keys are stored encrypted, and nobody (including your friends) can see them.
 
+Each service in **API keys** links to where you get its key, and your site has a guide at `/help/api-keys/` that says what to answer on each sign-up form.
+
 #### Movies & TV: TMDB
 
 1. Make a free account at [themoviedb.org/signup](https://www.themoviedb.org/signup).
