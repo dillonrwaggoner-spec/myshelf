@@ -5,6 +5,7 @@ The version number lives in `package.json` and shows in **Manage → Settings �
 ## 0.9.8 (Nov 2026)
 
 - **One more permission for your GitHub token, please.** MyShelf is getting automatic checks that test every change before it's released. GitHub only lets your site install updates that touch those checks if your token has the **Workflows** permission. Take a minute to add it now so future updates keep installing on their own: on GitHub, open **Settings → Developer settings → Personal access tokens → Fine-grained tokens**, click your MyShelf token, find **Workflows** under Repository permissions, set it to **Read and write**, and click **Update**. If an update ever needs it and it's missing, Manage → Settings → Updates now tells you exactly this instead of showing GitHub's error.
+- **Add MyShelf to your home screen.** A new *Add to home screen* page (linked at the bottom of every page) shows how to put your site on your phone's home screen, so it opens like an app: its own icon, full screen, no address bar. It has step-by-step instructions for iPhone and iPad (Safari, including the new iOS 26 menus), Android (Chrome, Samsung Internet, Edge and Firefox) and computers, and opens the right ones for the device you're on. In browsers that can install in one tap, it shows an *Install* button. Visitors can use it too, to keep your shelves on their own phone. The link hides itself once you're using the app.
 
 ## 0.9.7 (Nov 2026)
 
