@@ -257,7 +257,7 @@ Each item is JSON in D1 (and in **Download backup**):
 
 ```
 wrangler.jsonc          Worker config: D1 + KV bindings (created on first deploy)
-src/pages/              home, /shelf/[slug], /type/[type], /item/[slug], /journal, /friends, /admin, /img/[name]
+src/pages/              home, /shelf/[slug], /type/[type], /item/[slug], /journal, /stats/[year], /friends, /admin, /img/[name]
 src/pages/api/          admin API (search, save, delete, collections, friends, keys, site, export, restore, …)
 src/pages/federation/   friends protocol endpoints; /.well-known/myshelf is in src/pages/[wellknown]/
 src/middleware.js       locks /api/* behind ADMIN_TOKEN and loads saved API keys

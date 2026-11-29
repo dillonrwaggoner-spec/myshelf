@@ -1,0 +1,319 @@
+---
+// Stats and year in review: /stats/ opens on this year (or the latest year with anything in it),
+// /stats/2025/ shows one year, /stats/all/ all time. Only public items count, like every other public page.
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import CopyLink from '../../components/CopyLink.astro';
+import '../../styles/filters.css';
+import { getItems } from '../../lib/items.js';
+import { getSite } from '../../../server/site.js';
+import { TYPES, stars } from '../../lib/types.js';
+import { computeStats, statYears, defaultYear, fmtNum, fmtHours, MONTHS } from '../../lib/stats.js';
+import { fmtDate } from '../../lib/items.js';
+
+const env = Astro.locals.runtime.env;
+const [entries, site] = await Promise.all([getItems(env), getSite(env)]);
+const years = statYears(entries);
+const param = String(Astro.params.year || '').replace(/\/$/, '');
+let year;
+if (!param) year = defaultYear(years);
+else if (param === 'all') year = null;
+else if (/^\d{4}$/.test(param)) year = Number(param);
+else return new Response(null, { status: 404, statusText: 'Not found' });
+
+const s = computeStats(entries, year);
+const heading = year == null ? 'All-time stats' : `${year} in review`;
+const max = Math.max(1, ...s.timeline.map((t) => t.count));
+const typeMax = Math.max(1, ...s.byType.map((t) => t.count));
+const ratingMax = Math.max(1, ...s.ratings.map((r) => r.count));
+const chips = [...years.map((y) => ({ href: `/stats/${y}/`, label: String(y), on: year === y })), { href: '/stats/all/', label: 'All time', on: year == null }];
+const isCurrent = year === new Date().getUTCFullYear();
+// Type names in a sentence: "3 books", but keep "TV" and "YouTube" as they are.
+const typeWord = (type, n) => { const w = n === 1 ? TYPES[type].label : TYPES[type].plural; return /^(TV|YouTube)/.test(w) ? w : w.toLowerCase(); };
+
+// Headline numbers. Ones that are zero are left out, so a shelf of only games doesn't show "0 pages".
+const tiles = [
+  { v: fmtNum(s.count), l: 'finished' },
+  s.started && { v: fmtNum(s.started), l: year == null ? 'started' : 'started this year' },
+  s.pages && { v: fmtNum(s.pages), l: 'pages read' },
+  s.movieMinutes && { v: fmtHours(s.movieMinutes), l: 'of movies' },
+  s.episodes && { v: fmtNum(s.episodes), l: 'TV episodes' },
+  s.avgRating != null && { v: `${s.avgRating.toFixed(1)}★`, l: `average rating (${s.ratedCount} rated)` },
+].filter(Boolean);
+
+const verbFor = (e) => (TYPES[e.data.type] || TYPES.book).verb.toLowerCase();
+const highlights = [
+  s.first && { k: 'First of the year', e: s.first, note: `${verbFor(s.first)} ${fmtDate(s.first.data.dateFinished)}` },
+  s.last && s.last !== s.first && { k: isCurrent ? 'Most recent' : 'Last of the year', e: s.last, note: `${verbFor(s.last)} ${fmtDate(s.last.data.dateFinished)}` },
+  s.longestBook && { k: 'Longest book', e: s.longestBook, note: `${fmtNum(s.longestBook.data.details.pages)} pages` },
+].filter(Boolean);
+const monthName = (label) => (year == null ? label : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][MONTHS.indexOf(label)]);
+const tipFor = (t) => {
+  const parts = Object.entries(t.types).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${typeWord(k, n)}`);
+  return `${monthName(t.label)}: ${t.count} finished${parts.length ? ` (${parts.join(', ')})` : ''}`;
+};
+
+// For "Save image": what the picture shows. Covers must be this site's own shelf copies so the canvas can be saved.
+const cardCovers = (s.topRated.length >= 3 ? s.topRated : [...s.finished].reverse()).filter((e) => e.data.shelfCover?.startsWith('/')).slice(0, 6).map((e) => e.data.shelfCover);
+const card = {
+  heading: year == null ? 'All-time stats' : `${year} in review`,
+  owner: site.owner, title: site.title, accent: site.theme.accent, mode: site.theme.mode,
+  tiles: tiles.slice(0, 6), timeline: s.timeline.map((t) => [t.label, t.count]), covers: cardCovers,
+  types: s.byType.slice(0, 4).map((t) => `${t.count} ${typeWord(t.type, t.count)}`),
+  host: (() => { try { return new URL(site.url || Astro.url.origin).host; } catch { return ''; } })(),
+  file: `myshelf-${year ?? 'all-time'}.png`,
+};
+---
+<Base title={heading} description={s.count ? `${s.count} finished${year ? ` in ${year}` : ''}: ${s.byType.map((t) => `${t.count} ${typeWord(t.type, t.count)}`).join(', ')}.` : undefined}>
+  <section class="page-head">
+    <p class="eyebrow">{year == null ? 'Stats' : isCurrent ? 'Year in review · so far' : 'Year in review'}</p>
+    <h1>{heading}<CopyLink /></h1>
+  </section>
+
+  {chips.length > 1 && (
+    <nav class="st-years bgf-chips" aria-label="Choose a year">
+      {chips.map((c) => <a href={c.href} class:list={['bgf-chip', { on: c.on }]} aria-current={c.on ? 'page' : undefined}>{c.label}</a>)}
+    </nav>
+  )}
+
+  {s.count === 0 ? (
+    <p class="st-empty">
+      {year == null ? 'Nothing finished yet.' : `Nothing finished in ${year} yet.`} Stats fill in as you mark things finished
+      (with a Date finished) in <a href="/admin/">Manage</a>.
+    </p>
+  ) : (
+    <>
+      <section class="st-tiles" aria-label="Headline numbers">
+        {tiles.map((t) => <div class="st-tile"><span class="st-v">{t.v}</span><span class="st-l">{t.l}</span></div>)}
+      </section>
+
+      <div class="st-grid">
+        {s.timeline.length > 1 && (
+          <section class="st-card st-wide">
+            <h2>Finished each {year == null ? 'year' : 'month'}</h2>
+            {s.busiest && <p class="st-sub">Busiest: {monthName(s.busiest.label)}, with {s.busiest.count}.</p>}
+            <div class="st-bars" role="img" aria-label={s.timeline.map(tipFor).join('. ')} style={`--n:${s.timeline.length}`}>
+              {s.timeline.map((t) => (
+                <div class="st-col" tabindex="0" data-tip={tipFor(t)}>
+                  <span class="st-count">{t.count || ''}</span>
+                  <span class="st-bar" style={`--h:${(t.count / max) * 100}%`}></span>
+                  <span class="st-x">{year == null && s.timeline.length > 12 ? `’${t.label.slice(2)}` : t.label}</span>
+                </div>
+              ))}
+            </div>
+            <details class="st-table">
+              <summary>Show as a table</summary>
+              <table>
+                <thead><tr><th scope="col">{year == null ? 'Year' : 'Month'}</th><th scope="col">Finished</th></tr></thead>
+                <tbody>{s.timeline.map((t) => <tr><td>{monthName(t.label)}</td><td>{t.count}</td></tr>)}</tbody>
+              </table>
+            </details>
+          </section>
+        )}
+
+        <section class="st-card">
+          <h2>By type</h2>
+          <ul class="st-hbars">
+            {s.byType.map((t) => (
+              <li>
+                <a href={`/type/${t.type}/`} class="st-hl">{t.label}</a>
+                <span class="st-track"><span class="st-fill" style={`--w:${(t.count / typeMax) * 100}%`}></span></span>
+                <span class="st-n">{t.count}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {s.ratedCount > 0 && (
+          <section class="st-card">
+            <h2>Ratings</h2>
+            <ul class="st-hbars">
+              {[...s.ratings].reverse().map((r) => (
+                <li>
+                  <span class="st-hl st-stars" aria-label={`${r.stars} star${r.stars === 1 ? '' : 's'}`}>{'★'.repeat(r.stars)}</span>
+                  <span class="st-track">{r.count > 0 && <span class="st-fill" style={`--w:${(r.count / ratingMax) * 100}%`}></span>}</span>
+                  <span class="st-n">{r.count}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {(s.topGenres.length > 0 || s.topCreators.length > 0) && (
+          <section class="st-card">
+            {s.topGenres.length > 0 && (<>
+              <h2>Top genres</h2>
+              <ol class="st-list">{s.topGenres.map((g) => <li><span>{g.name}</span><span class="st-n">{g.count}</span></li>)}</ol>
+            </>)}
+            {s.topCreators.length > 0 && (<>
+              <h2 class:list={{ 'st-h2-gap': s.topGenres.length > 0 }}>Kept coming back to</h2>
+              <ol class="st-list">{s.topCreators.map((c) => <li><span>{c.name}</span><span class="st-n">{c.count}</span></li>)}</ol>
+            </>)}
+          </section>
+        )}
+
+        {highlights.length > 0 && (
+          <section class="st-card">
+            <h2>Highlights</h2>
+            <ul class="st-high">
+              {highlights.map((h) => (
+                <li>
+                  <Cover item={h.e.data} height={72} link={`/item/${h.e.id}/`} />
+                  <div><span class="st-k">{h.k}</span><a href={`/item/${h.e.id}/`} class="st-t">{h.e.data.title}</a><span class="st-note">{h.note}</span></div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      {s.topRated.length > 0 && (
+        <section class="st-card st-favs">
+          <h2>Favourites</h2>
+          <div class="st-covers">
+            {s.topRated.map((e) => (
+              <figure>
+                <Cover item={e.data} height={150} link={`/item/${e.id}/`} />
+                <figcaption><span class="st-fav-stars">{stars(e.data.rating)}</span>{e.data.title}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section class="st-share">
+        <button type="button" class="st-btn" id="st-save">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          Save as image
+        </button>
+        <span class="st-hint" id="st-save-msg" role="status">A picture of this {year == null ? 'page' : 'year'} to post or send.</span>
+      </section>
+      <script type="application/json" id="st-card" set:html={JSON.stringify(card).replace(/</g, '\\u003c')} />
+    </>
+  )}
+  <div class="st-tip" id="st-tip" role="tooltip" hidden></div>
+</Base>
+
+<script>
+  import { drawYearCard, YEAR_CARD_W, YEAR_CARD_H } from '../../lib/year-card.js';
+
+  // Hover (or focus) a bar to see what was finished then.
+  const tip = document.getElementById('st-tip');
+  const show = (col) => {
+    if (!tip) return;
+    tip.textContent = col.dataset.tip || '';
+    tip.hidden = false;
+    const r = col.getBoundingClientRect();
+    const w = tip.offsetWidth;
+    tip.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+    tip.style.top = `${r.top + window.scrollY - tip.offsetHeight - 6}px`;
+  };
+  const hide = () => { if (tip) tip.hidden = true; };
+  document.querySelectorAll<HTMLElement>('.st-col').forEach((c) => {
+    c.addEventListener('mouseenter', () => show(c));
+    c.addEventListener('focus', () => show(c));
+    c.addEventListener('mouseleave', hide);
+    c.addEventListener('blur', hide);
+  });
+
+  // "Save as image": draw the year on a canvas here in the browser and download it (or share it on phones).
+  const btn = document.getElementById('st-save') as HTMLButtonElement | null;
+  const msg = document.getElementById('st-save-msg');
+  btn?.addEventListener('click', async () => {
+    const data = JSON.parse(document.getElementById('st-card')?.textContent || '{}');
+    btn.disabled = true;
+    try {
+      await document.fonts.load('800 96px "Plus Jakarta Sans Variable"').catch(() => {});
+      const covers = (await Promise.all((data.covers || []).map(async (src: string) => {
+        const img = new Image();
+        img.src = src;
+        try { await img.decode(); return img; } catch { return null; }
+      }))).filter(Boolean);
+      const canvas = document.createElement('canvas');
+      canvas.width = YEAR_CARD_W;
+      canvas.height = YEAR_CARD_H;
+      drawYearCard(canvas.getContext('2d')!, { ...data, covers });
+      const blob: Blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Could not make the picture'))), 'image/png'));
+      const file = new File([blob], data.file, { type: 'image/png' });
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: data.heading }).catch(() => {});
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = data.file;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      }
+      if (msg) msg.textContent = 'Saved.';
+    } catch (err) {
+      if (msg) msg.textContent = `Couldn't make the picture: ${(err as Error).message}`;
+      window.myshelfDebug?.add({ message: 'Stats image failed', detail: String((err as Error)?.stack || err) });
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .st-years { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+  .st-years a { text-decoration: none; }
+  .st-empty { color: var(--cream-soft); max-width: 52ch; }
+  .st-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .st-tile, .st-card { background: var(--wall-2); border: 1px solid color-mix(in srgb, var(--cream) 10%, transparent); border-radius: 14px; }
+  .st-tile { padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; }
+  .st-v { font-size: clamp(1.7rem, 3.4vw, 2.3rem); font-weight: 800; line-height: 1.1; color: var(--cream); font-variant-numeric: tabular-nums; }
+  .st-l { font-size: 0.85rem; color: var(--cream-soft); }
+  .st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .st-card { padding: 18px 20px; min-width: 0; }
+  .st-wide { grid-column: 1 / -1; }
+  .st-card h2 { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cream-soft); margin: 0 0 12px; }
+  .st-card h2.st-h2-gap { margin-top: 20px; }
+  .st-sub { margin: -6px 0 12px; font-size: 0.9rem; color: var(--cream-soft); }
+
+  /* Column chart: one bar per month (or year), the count above it. */
+  .st-bars { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; height: 200px; align-items: end; }
+  .st-col { display: grid; grid-template-rows: auto 1fr auto; height: 100%; text-align: center; cursor: default; outline: none; border-radius: 6px; }
+  .st-col:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+  .st-count { font-size: 0.78rem; font-weight: 700; color: var(--cream); min-height: 1.2em; font-variant-numeric: tabular-nums; }
+  .st-col > .st-bar { align-self: end; justify-self: center; width: min(70%, 34px); height: var(--h); min-height: 2px; background: var(--accent); border-radius: 4px 4px 0 0; transition: filter 0.15s; }
+  .st-col:hover > .st-bar, .st-col:focus-visible > .st-bar { filter: brightness(1.15); }
+  .st-x { font-size: 0.72rem; color: var(--cream-soft); padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--cream) 14%, transparent); white-space: nowrap; overflow: hidden; }
+  .st-tip { position: absolute; z-index: 50; pointer-events: none; max-width: 260px; padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; background: var(--cream); color: var(--wall); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
+  .st-table { margin-top: 12px; font-size: 0.85rem; color: var(--cream-soft); }
+  .st-table summary { cursor: pointer; width: fit-content; }
+  .st-table table { margin-top: 8px; border-collapse: collapse; }
+  .st-table td, .st-table th { padding: 3px 18px 3px 0; text-align: left; font-variant-numeric: tabular-nums; }
+
+  /* Bar rows: label, bar, count. */
+  .st-hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .st-hbars li { display: grid; grid-template-columns: minmax(80px, 40%) 1fr 2.5em; align-items: center; gap: 10px; font-size: 0.92rem; }
+  .st-hl { color: var(--cream); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  a.st-hl:hover { color: var(--accent); }
+  .st-stars { color: var(--accent); letter-spacing: 1px; }
+  .st-track { height: 10px; border-radius: 0 4px 4px 0; overflow: hidden; }
+  .st-fill { display: block; height: 100%; width: var(--w); min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
+  .st-n { text-align: right; color: var(--cream-soft); font-variant-numeric: tabular-nums; }
+
+  .st-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .st-list li { display: flex; justify-content: space-between; gap: 12px; color: var(--cream); font-size: 0.92rem; }
+
+  .st-high { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .st-high li { display: flex; gap: 14px; align-items: center; }
+  .st-high li > div { display: flex; flex-direction: column; min-width: 0; }
+  .st-k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+  .st-t { color: var(--cream); font-weight: 600; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st-t:hover { color: var(--accent); }
+  .st-note { font-size: 0.85rem; color: var(--cream-soft); }
+
+  .st-favs { margin-top: 16px; }
+  .st-covers { display: flex; gap: 18px; overflow-x: auto; padding-bottom: 6px; }
+  .st-covers figure { margin: 0; flex: none; display: flex; flex-direction: column; gap: 6px; }
+  .st-covers figcaption { width: 0; min-width: 100%; font-size: 0.82rem; color: var(--cream); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .st-fav-stars { display: block; color: var(--accent); font-size: 0.8rem; }
+
+  .st-share { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 22px 0 8px; }
+  .st-btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: 0.92rem; cursor: pointer; padding: 9px 18px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); }
+  .st-btn:hover { filter: brightness(1.08); }
+  .st-btn:disabled { opacity: 0.6; cursor: progress; }
+  .st-hint { font-size: 0.85rem; color: var(--cream-soft); }
+</style>

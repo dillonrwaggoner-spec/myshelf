@@ -9,6 +9,10 @@ The version number lives in `package.json` and shows in **Manage → Settings �
 ## Next version
 
 - **Easier API keys.** Each service in Manage → Settings → API keys now links straight to the page where you get its key, plus a new guide on your site (`/help/api-keys/`) that walks through each sign-up form field by field: what to put for the app name, website, redirect URL, type of use and so on, for GitHub, TMDB, Twitch (IGDB), BoardGameGeek, Spotify and Google.
+## 0.9.8 (Dec 2026)
+
+- **Stats and year in review.** A new **Stats** page (in the menu, next to Journal) sums up what you finished: how many things, pages read, hours of movies, TV episodes and your average rating, plus a chart of what you finished each month, a breakdown by type and by star rating, your top genres, the people you kept coming back to, highlights (your first and latest of the year, your longest book) and a row of your favourites. It opens on this year. Pick another year, or *All time*, from the buttons at the top. Each year has its own link (like `/stats/2025/`) you can share. Only public items count, like everywhere else visitors can see. Stats use the *Date finished* on each item, so add one when you mark something finished.
+- **Save your year as a picture.** At the bottom of the Stats page, **Save as image** makes a tall picture of the year in your site's colours, with your numbers, the month chart and your favourite covers on a shelf, ready to post or send. On a phone it opens the share sheet.
 
 ## 0.9.7 (Nov 2026)
 
