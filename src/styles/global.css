@@ -595,3 +595,10 @@ a.mention:hover { text-decoration: underline; }
 html[data-progress='owner']:not(.signed-in) .b3-progress,
 html[data-progress='owner']:not(.signed-in) .item-progress,
 html[data-progress='owner']:not(.signed-in) .si-progress { display: none; }
+
+/* "Save as image" (Stats page, collection pages) */
+.save-picture { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 22px 0 8px; }
+.save-picture-btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: 0.92rem; cursor: pointer; padding: 9px 18px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); }
+.save-picture-btn:hover { filter: brightness(1.08); }
+.save-picture-btn:disabled { opacity: 0.6; cursor: progress; }
+.save-picture-hint { font-size: 0.85rem; color: var(--cream-soft); }

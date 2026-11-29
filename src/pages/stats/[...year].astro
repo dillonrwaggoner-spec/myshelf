@@ -181,12 +181,12 @@ const card = {
         </section>
       )}
 
-      <section class="st-share">
-        <button type="button" class="st-btn" id="st-save">
+      <section class="save-picture">
+        <button type="button" class="save-picture-btn" id="st-save">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
           Save as image
         </button>
-        <span class="st-hint" id="st-save-msg" role="status">A picture of this {year == null ? 'page' : 'year'} to post or send.</span>
+        <span class="save-picture-hint" id="st-save-msg" role="status">A picture of this {year == null ? 'page' : 'year'} to post or send.</span>
       </section>
       <script type="application/json" id="st-card" set:html={JSON.stringify(card).replace(/</g, '\\u003c')} />
     </>
@@ -196,6 +196,7 @@ const card = {
 
 <script>
   import { drawYearCard, YEAR_CARD_W, YEAR_CARD_H } from '../../lib/year-card.js';
+  import { savePictureButton, loadImages } from '../../scripts/save-picture.js';
 
   // Hover (or focus) a bar to see what was finished then.
   const tip = document.getElementById('st-tip');
@@ -217,40 +218,17 @@ const card = {
   });
 
   // "Save as image": draw the year on a canvas here in the browser and download it (or share it on phones).
-  const btn = document.getElementById('st-save') as HTMLButtonElement | null;
-  const msg = document.getElementById('st-save-msg');
-  btn?.addEventListener('click', async () => {
-    const data = JSON.parse(document.getElementById('st-card')?.textContent || '{}');
-    btn.disabled = true;
-    try {
-      await document.fonts.load('800 96px "Plus Jakarta Sans Variable"').catch(() => {});
-      const covers = (await Promise.all((data.covers || []).map(async (src: string) => {
-        const img = new Image();
-        img.src = src;
-        try { await img.decode(); return img; } catch { return null; }
-      }))).filter(Boolean);
+  const data = JSON.parse(document.getElementById('st-card')?.textContent || '{}');
+  savePictureButton(document.getElementById('st-save') as HTMLButtonElement | null, {
+    file: data.file, title: data.heading, msg: document.getElementById('st-save-msg'),
+    make: async () => {
+      const images = await loadImages(data.covers || []);
       const canvas = document.createElement('canvas');
       canvas.width = YEAR_CARD_W;
       canvas.height = YEAR_CARD_H;
-      drawYearCard(canvas.getContext('2d')!, { ...data, covers });
-      const blob: Blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Could not make the picture'))), 'image/png'));
-      const file = new File([blob], data.file, { type: 'image/png' });
-      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: data.heading }).catch(() => {});
-      } else {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = data.file;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      }
-      if (msg) msg.textContent = 'Saved.';
-    } catch (err) {
-      if (msg) msg.textContent = `Couldn't make the picture: ${(err as Error).message}`;
-      window.myshelfDebug?.add({ message: 'Stats image failed', detail: String((err as Error)?.stack || err) });
-    } finally {
-      btn.disabled = false;
-    }
+      drawYearCard(canvas.getContext('2d')!, { ...data, covers: (data.covers || []).map((s: string) => images.get(s)).filter(Boolean) });
+      return canvas;
+    },
   });
 </script>
 
@@ -311,9 +289,4 @@ const card = {
   .st-covers figcaption { width: 0; min-width: 100%; font-size: 0.82rem; color: var(--cream); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .st-fav-stars { display: block; color: var(--accent); font-size: 0.8rem; }
 
-  .st-share { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 22px 0 8px; }
-  .st-btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: 0.92rem; cursor: pointer; padding: 9px 18px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); }
-  .st-btn:hover { filter: brightness(1.08); }
-  .st-btn:disabled { opacity: 0.6; cursor: progress; }
-  .st-hint { font-size: 0.85rem; color: var(--cream-soft); }
 </style>
