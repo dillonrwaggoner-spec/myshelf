@@ -2,6 +2,10 @@
 
 The version number lives in `package.json` and shows in **Manage → Settings → Updates**. Bump it with each release.
 
+## 0.9.9 (Nov 2026)
+
+- **Save a collection as a picture.** Every collection page now has **Save as image** at the bottom, like the Stats page. It makes a tall picture of that shelf in your site's colours, with every item standing cover-out on glossy shelves. A small collection gets big covers, and bigger ones shrink to fit as many as possible, in your shelf order. If a collection is too big to fit, the picture says how many it shows. On a phone it opens the share sheet.
+
 ## 0.9.8 (Nov 2026)
 
 - **Import from Goodreads, Letterboxd and BoardGameGeek.** New in Manage → Settings → *Import from other apps*. Pick where you're coming from and follow the three short steps: **Goodreads** takes your library export (.csv), **Letterboxd** takes your data export (the .zip, no need to unzip it), and **BoardGameGeek** just needs your username. You see what was found and can untick groups you don't want, like 400 want-to-reads. Star ratings, dates, reviews, owned copies and shelves or tags come along (custom Goodreads shelves become tags, BGG ratings out of 10 are halved into stars). Leave *Look up covers and details* on to fetch covers, descriptions and details the same way adding by hand does (Letterboxd films need your TMDB key, BoardGameGeek needs your BGG token). You can also make everything you import friends-only or private. Anything already on your shelf is skipped, so you can stop an import and run it again later to bring in the rest.
