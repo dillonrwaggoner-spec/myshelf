@@ -2,6 +2,10 @@
 
 The version number lives in `package.json` and shows in **Manage → Settings → Updates**. Bump it with each release.
 
+## Next version
+
+- **Easier API keys.** Each service in Manage → Settings → API keys now links straight to the page where you get its key, plus a new guide on your site (`/help/api-keys/`) that walks through each sign-up form field by field: what to put for the app name, website, redirect URL, type of use and so on, for GitHub, TMDB, Twitch (IGDB), BoardGameGeek, Spotify and Google.
+
 ## 0.9.7 (Nov 2026)
 
 - **Automatic updates.** Once a day your site checks for a new version of MyShelf and installs it, the same as clicking **Update now**. It only installs finished versions, never half-done changes in between. It's on unless you turn it off: Manage → Settings → Updates → *Update automatically*. That page also shows when it last checked and what happened. It needs your GitHub token (setup Step 4), like Update now does. This is the last version you'll have to install by hand.
