@@ -1,6 +1,7 @@
 // Manage → Settings → API keys: paste, replace, remove and test the keys for each database.
 // The server never sends a key back, only whether it's set (here or as a Worker secret) and its last four characters.
 import { esc, api } from './friends-ui.js';
+import { KEY_HELP, HELP_PATH } from '../lib/key-help.js';
 
 const $ = (s, root = document) => root.querySelector(s);
 const list = $('#keys-list');
@@ -30,6 +31,17 @@ function fieldRow(f) {
     ${has ? `<button type="button" class="btn ghost small" data-key-cancel="${esc(f.name)}">Cancel</button>` : ''}</div></div>`;
 }
 
+// Under each service: where to get the key, and the help page section on what to put on their form.
+function helpLine(id) {
+  const h = KEY_HELP[id];
+  if (!h) return '';
+  // Only the destination is a link; "Get a key:" is plain text. The form help goes on its own line below.
+  const get = h.get ? `<span class="key-help-line">Get a key: <a href="${esc(h.get.href)}" target="_blank" rel="noopener">${esc(h.get.label)} ↗</a></span>` : '';
+  const how = (h.form || h.see) ? `<span class="key-help-line"><a href="${HELP_PATH}#${esc(h.see || id)}" target="_blank" rel="noopener">What to fill in on their form</a></span>` : '';
+  const parts = [get, how].filter(Boolean);
+  return parts.length ? `<p class="key-help small">${parts.join('')}</p>` : '';
+}
+
 function render() {
   list.innerHTML = groups.map((g) => {
     const off = g.types.length && enabled && !g.types.some((t) => enabled.includes(t));
@@ -39,6 +51,7 @@ function render() {
     const note = notes[g.id];
     return `<form class="key-group${off ? ' off' : ''}" data-key-group="${esc(g.id)}">
       <div class="key-head"><h3>${esc(g.label)}</h3>${offNote}</div>
+      ${helpLine(g.id)}
       ${g.fields.map(fieldRow).join('')}
       <div class="row key-actions">
         ${anyInput ? '<button type="submit" class="btn primary small">Save</button>' : ''}

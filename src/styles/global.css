@@ -98,6 +98,8 @@ main { max-width: 1280px; margin: 0 auto; padding: 0 20px 60px; }
 /* Footer */
 .site-footer { max-width: 1280px; margin: 0 auto; padding: 30px 20px 40px; color: var(--cream-soft); font-size: 0.85rem; border-top: 1px solid color-mix(in srgb, var(--cream) 7%, transparent); }
 .site-footer p { margin: 0.3em 0; }
+/* Already opened from the home screen: no need to offer it. */
+@media (display-mode: standalone) { .install-link { display: none; } }
 .attrib { font-size: 0.75rem; opacity: 0.75; }
 .kofi { margin: 12px 0 10px; }
 .quiet { color: inherit; opacity: 0.7; }
@@ -350,6 +352,12 @@ a.expansion:hover .expansion-title { color: var(--accent-ink); text-decoration: 
 .btn-see-all:hover, .btn-see-all:focus-visible { transform: translateY(-1px); filter: brightness(1.08); outline: none; }
 .keep-reading { display: inline-block; margin-top: 6px; font-size: 0.9rem; font-weight: 600; color: var(--accent-ink); text-decoration: none; }
 .keep-reading:hover, .keep-reading:focus-visible { text-decoration: underline; }
+/* Journal cards: "Keep reading" and the comment count share a line. */
+.je-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 6px 0 0; }
+.je-foot .keep-reading { margin-top: 0; }
+.je-comments { display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); text-decoration: none; }
+.je-comments svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.je-comments:hover, .je-comments:focus-visible { color: var(--accent-ink); text-decoration: underline; }
 
 /* ───────── Copy-link button next to page titles ───────── */
 .copy-link {
@@ -457,7 +465,7 @@ a.expansion:hover .expansion-title { color: var(--accent-ink); text-decoration: 
 
 /* On phones, keep pop-up messages above the menu button so they're never hidden behind it */
 @media (max-width: 760px) {
-  .toast, .ar-toast { bottom: calc(146px + env(safe-area-inset-bottom)) !important; width: max-content; max-width: calc(100vw - 32px); text-align: center; }
+  .toast, .ar-toast, .fr-toast { bottom: calc(146px + env(safe-area-inset-bottom)) !important; width: max-content; max-width: calc(100vw - 32px); text-align: center; }
   .publish-pill { right: calc(18px + env(safe-area-inset-right)) !important; bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
 }
 
@@ -585,4 +593,12 @@ a.mention:hover { text-decoration: underline; }
 
 /* Progress bars set to "Only me" (Settings): hidden unless this browser is signed in to Manage. */
 html[data-progress='owner']:not(.signed-in) .b3-progress,
-html[data-progress='owner']:not(.signed-in) .item-progress { display: none; }
+html[data-progress='owner']:not(.signed-in) .item-progress,
+html[data-progress='owner']:not(.signed-in) .si-progress { display: none; }
+
+/* "Save as image" (Stats page, collection pages) */
+.save-picture { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 22px 0 8px; }
+.save-picture-btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: 0.92rem; cursor: pointer; padding: 9px 18px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); }
+.save-picture-btn:hover { filter: brightness(1.08); }
+.save-picture-btn:disabled { opacity: 0.6; cursor: progress; }
+.save-picture-hint { font-size: 0.85rem; color: var(--cream-soft); }

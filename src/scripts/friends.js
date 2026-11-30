@@ -324,7 +324,7 @@ function applyTypes(types) {
 // ───────── updates (Settings) ─────────
 const ghLink = (repo) => `<a href="https://github.com/${esc(repo)}" target="_blank" rel="noopener">${esc(repo)}</a>`;
 const SOURCE_HINT = 'If you set up MyShelf by forking it, put your fork’s address (like <code>https://github.com/you/myshelf</code>) in <strong>Source code link</strong> above and save.';
-const TOKEN_HINT = (repo) => `To check for and install updates from here, add a GitHub token under <a href="#api-keys" data-goto-keys>API keys</a> below: a fine-grained token for just ${ghLink(repo)} with <em>Contents: Read and write</em>. Until then, use <strong>Sync fork</strong> on your repository’s GitHub page.`;
+const TOKEN_HINT = (repo) => `To check for and install updates from here, add a GitHub token under <a href="#api-keys" data-goto-keys>API keys</a> below: a fine-grained token for just ${ghLink(repo)} with <em>Contents: Read and write</em> and <em>Workflows: Read and write</em>. Until then, use <strong>Sync fork</strong> on your repository’s GitHub page.`;
 function renderVersion(v) {
   if (!v?.version) return;
   const bits = [v.commit && `<code>${esc(v.commit)}</code>`, v.built && `built ${fmt(v.built)}`].filter(Boolean);
@@ -374,7 +374,30 @@ document.addEventListener('click', async (e) => {
     toast(err.message, 'error');
   }
 });
-document.addEventListener('myshelf:tab', (e) => { if (e.detail === 'settings') loadUpdates(); });
+document.addEventListener('myshelf:tab', (e) => { if (e.detail === 'settings') { loadUpdates(); loadAutoUpdate(); } });
+
+// Automatic updates: on unless turned off here. The site checks once a day (src/worker.js).
+const AUTO_RESULTS = { updated: '✓', failed: '✕', 'bad-token': '✕', 'no-token': '!', 'not-found': '✕' };
+function renderAutoUpdate(a) {
+  $('#auto-update-on').checked = a.enabled;
+  const l = a.last;
+  $('#auto-update-last').textContent = !a.enabled ? 'Off. Use Update now above when a new version is out.'
+    : l ? `Last check ${new Date(l.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}: ${AUTO_RESULTS[l.result] ? `${AUTO_RESULTS[l.result]} ` : ''}${l.message}`
+      : 'Hasn’t run yet. The first check happens within a day.';
+}
+async function loadAutoUpdate() {
+  try { renderAutoUpdate(await api('auto-update')); } catch (err) { $('#auto-update-last').textContent = err.message; }
+}
+$('#auto-update-on')?.addEventListener('change', async (e) => {
+  const on = e.target.checked;
+  try {
+    renderAutoUpdate(await api('auto-update', { method: 'POST', body: { enabled: on } }));
+    toast(on ? 'Automatic updates on.' : 'Automatic updates off.');
+  } catch (err) {
+    e.target.checked = !on;
+    toast(err.message, 'error');
+  }
+});
 
 document.addEventListener('myshelf:ready', loadSite);
 document.addEventListener('myshelf:tab', (e) => { if (e.detail === 'settings') loadSite(); });

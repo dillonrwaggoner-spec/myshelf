@@ -40,6 +40,7 @@ const ICONS = {
   boardgame: '<path d="M12 3a2.6 2.6 0 0 1 2.6 2.6c0 .95-.5 1.75-1.25 2.2 2.9.45 6.65 1.55 6.65 3.4 0 1.15-1.55 1.6-3.4 1.4l2.3 6.9a1 1 0 0 1-.95 1.3h-3.7L12 16.6l-2.25 4.2h-3.7a1 1 0 0 1-.95-1.3l2.3-6.9C5.55 12.8 4 12.35 4 11.2c0-1.85 3.75-2.95 6.65-3.4A2.6 2.6 0 0 1 9.4 5.6 2.6 2.6 0 0 1 12 3z"/>',
   video: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z"/>',
   friends: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  stats: '<path d="M3 21h18M5 17v-5M10 17V7M15 17v-8M20 17V4"/>',
   journal: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   effects: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -50,10 +51,12 @@ const navItems = [
   { href: '/', label: 'Shelves', icon: 'shelves', active: path === '/' },
   ...site.types.map((t) => ({ href: `/type/${t}/`, label: TYPES[t].plural, icon: t, active: path.startsWith(`/type/${t}`) })),
   { href: '/journal/', label: 'Journal', icon: 'journal', active: path.startsWith('/journal') },
+  { href: '/stats/', label: 'Stats', icon: 'stats', active: path.startsWith('/stats') },
   { href: '/friends/', label: 'Friends', icon: 'friends', active: path.startsWith('/friends') },
 ];
 // The bubble menu (phones) also has Manage at the end, so you don't have to scroll to the footer for it.
-const fabItems = [...navItems, { href: '/admin/', label: 'Manage', icon: 'manage', active: path.startsWith('/admin') }];
+// Stats stays out of it to keep the menu short; on phones it's in the footer, next to Manage.
+const fabItems = [...navItems.filter((n) => n.href !== '/stats/'), { href: '/admin/', label: 'Manage', icon: 'manage', active: path.startsWith('/admin') }];
 ---
 <!doctype html>
 <html lang="en" data-theme={theme.mode} data-site-theme={theme.mode} data-accent={theme.accent} style={accentStyle} data-static={Astro.isPrerendered ? '' : undefined} data-progress={site.progress === 'owner' ? 'owner' : undefined}>
@@ -87,6 +90,53 @@ const fabItems = [...navItems, { href: '/admin/', label: 'Manage', icon: 'manage
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="MyShelf" />
+    <!-- This device's debug log (Manage → Settings → Debug log, or "Having trouble?" on the sign-in screen):
+         page crashes and failed requests to this site, kept in this browser only. Runs first so it catches early errors. -->
+    <script is:inline>
+      (function () {
+        var KEY = 'myshelf_debug', MAX = 100;
+        function list() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+        function add(e) {
+          try {
+            var all = list();
+            all.push({ at: new Date().toISOString(), level: e.level || 'error', page: location.pathname, message: String(e.message || '').slice(0, 1000), detail: String(e.detail || '').slice(0, 3000) });
+            localStorage.setItem(KEY, JSON.stringify(all.slice(-MAX)));
+          } catch (x) {}
+        }
+        window.myshelfDebug = { list: list, add: add, clear: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
+        window.addEventListener('error', function (e) {
+          if (/ResizeObserver loop/.test(e.message || '')) return; // harmless browser noise, not a crash
+          add({ message: e.message || 'Script error', detail: (e.filename ? e.filename + ':' + e.lineno + ':' + e.colno + '\n' : '') + ((e.error && e.error.stack) || '') });
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e.reason;
+          add({ message: 'Unhandled: ' + ((r && r.message) || String(r)), detail: (r && r.stack) || '' });
+        });
+        // Requests to this site that fail: no answer at all, or a server error (5xx). Only the address and the
+        // error message are kept, never headers or what was sent.
+        var origFetch = window.fetch;
+        if (!origFetch) return;
+        window.fetch = function (input, init) {
+          var url = typeof input === 'string' ? input : (input && input.url) || '';
+          var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+          var ours = false, path = url;
+          try { var u = new URL(url, location.href); ours = u.origin === location.origin; path = u.pathname; } catch (x) {}
+          var p = origFetch.apply(this, arguments);
+          if (!ours) return p;
+          return p.then(function (res) {
+            if (res.status >= 500) {
+              res.clone().json().then(function (d) { return d && d.error; }, function () { return ''; }).then(function (msg) {
+                add({ message: method + ' ' + path + ' answered ' + res.status + (msg ? ': ' + msg : '') });
+              });
+            }
+            return res;
+          }, function (err) {
+            if (!(err && err.name === 'AbortError')) add({ level: 'warn', message: method + ' ' + path + ' failed: ' + ((err && err.message) || err) + (navigator.onLine === false ? ' (offline)' : '') });
+            throw err;
+          });
+        };
+      })();
+    </script>
     <!-- Per-browser display choices, applied before the page draws so nothing jumps:
          shelf effects off (footer / menu switch) and a visitor's own light or dark choice. Pages built ahead of time
          (Manage, 404) don't know the site's look, so they reuse the one saved the last time a live page was opened. -->
@@ -194,7 +244,7 @@ const fabItems = [...navItems, { href: '/admin/', label: 'Manage', icon: 'manage
       nav?.querySelectorAll('a.fab-item').forEach((a) => a.addEventListener('click', () => set(false)));
     </script>
     <footer class="site-footer">
-      <p>{site.title} · <a href="/admin/" class="quiet">Manage</a>{site.source && <> · <a href={site.source} class="quiet" rel="noopener">Source</a></>}</p>
+      <p>{site.title} · <a href="/admin/" class="quiet">Manage</a> · <a href="/stats/" class="quiet">Stats</a><span class="install-link"> · <a href="/install/" class="quiet">Add to home screen</a></span>{site.source && <> · <a href={site.source} class="quiet" rel="noopener">Source</a></>}</p>
       <!-- Support MyShelf's development (the project's own Ko-fi page). -->
       <div class="kofi">
         <script is:inline src="https://storage.ko-fi.com/cdn/widget/Widget_2.js"></script>
