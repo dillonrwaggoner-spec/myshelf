@@ -325,6 +325,11 @@ a.expansion:hover .expansion-title { color: var(--accent-ink); text-decoration: 
 
 @media (max-width: 760px) {
   main { padding: 0 12px 40px; }
+  /* On phones the menu moves to the round button, so the top bar is just your name: no big gap under it
+     before the page's heading (the room was there for the row of menu buttons on bigger screens). */
+  .site-header { padding-bottom: 6px; }
+  .hero { padding-top: 10px; }
+  .page-head { padding-top: 12px; }
   .item-page { grid-template-columns: 1fr; padding: 24px; gap: 24px; }
   .journal-entry { grid-template-columns: 1fr; gap: 16px; }
   .bookcase { border-width: 8px; border-bottom-width: 4px; border-radius: 14px; }
@@ -583,6 +588,12 @@ a.mention:hover { text-decoration: underline; }
 .item-actions[hidden] { display: none; }
 .item-action { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; padding: 6px 14px; border-radius: 999px; border: 1px solid #d2c3a6; background: transparent; color: var(--ink); }
 .item-action:hover { border-color: var(--accent-ink); color: var(--accent-ink); }
+/* Plays and hours, and the quick + buttons under them (signed in only). */
+.item-counter { margin: -6px 0 12px; font-weight: 600; color: var(--ink-soft); }
+.item-bumps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.item-bumps[hidden], .item-bumps [hidden] { display: none; }
+.item-bumps .item-action[disabled] { opacity: 0.55; cursor: progress; }
+.item-bumps .quiet { border-style: dashed; font-weight: 500; }
 
 /* YouTube: widescreen covers, round channel avatars, and the player on video pages */
 .cover[data-type='video'] img { max-width: calc(var(--h) * 1.8); }
@@ -602,3 +613,14 @@ html[data-progress='owner']:not(.signed-in) .si-progress { display: none; }
 .save-picture-btn:hover { filter: brightness(1.08); }
 .save-picture-btn:disabled { opacity: 0.6; cursor: progress; }
 .save-picture-hint { font-size: 0.85rem; color: var(--cream-soft); }
+
+/* Pictures in your notes (＋ Picture in the editor). */
+.prose img { display: block; max-width: 100%; height: auto; max-height: 70vh; margin: 14px 0; border-radius: 10px; }
+.review-img { display: block; max-width: min(100%, 360px); max-height: 260px; height: auto; margin: 8px 0; border-radius: 8px; }
+
+/* Item pages: a small link under My thoughts that jumps down to the comments (below About). */
+.comments-jump { display: inline-flex; align-items: center; gap: 6px; margin: -4px 0 16px; padding: 4px 12px; border-radius: 999px; border: 1px solid #d2c3a6; font-size: 0.82rem; font-weight: 600; color: var(--ink); text-decoration: none; }
+.comments-jump:hover { border-color: var(--accent-ink); color: var(--accent-ink); }
+.comments-jump[hidden] { display: none; }
+.comments-jump-n { min-width: 1.4em; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 22%, transparent); text-align: center; font-variant-numeric: tabular-nums; }
+#comments { scroll-margin-top: 16px; }

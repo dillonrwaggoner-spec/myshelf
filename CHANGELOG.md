@@ -2,6 +2,26 @@
 
 The version number lives in `package.json` and shows in **Manage → Settings → Updates**. Bump it with each release.
 
+## 0.9.13 (Dec 2026)
+
+This entry covers 0.9.11, 0.9.12 and 0.9.13, which came out the same night. If you updated to any of them, here's everything new since 0.9.10.
+
+- **Owned filter.** Media and collection pages have a new **Owned** filter: *I own it* or *Don’t own it*. Pick *Don’t own it* with Status *Want to play* to list the games you want but don't have yet, then share it with Copy link (handy around birthdays). It shows when some things on the page are owned and some aren't. Visitors can use it too, so whether you own something is now visible on your public pages. Who it's lent to stays private.
+- **Campaign progress on games you've played.** Tick *Legacy or campaign game* and the **Campaign progress** row now shows for any status except *Want to play*, not just *Playing*. So a game marked *Played* can still say "4 of 12 chapters", with its bar on the cover, the item page and the shelf info bar. Once you reach the total on a *Played* game, the bar goes away.
+- **The progress switch is now for what you see.** 0.9.10's *Show my progress on friends' feeds* is now **Friends' progress in my feed** (Manage → Settings → Your site). It decides whether **your** Friends page shows your friends' logged plays, hours and episodes. Turn it off and you still see what they finish, start and add, just without the progress lines, and their plays no longer move items to the top. Everyone's progress is shared with friends, the same way their finished and started items are.
+- **Comments sit below About on item pages.** A small **Comments** button under *My thoughts* (with the count) jumps down to them.
+- **No more doubled designer.** Item pages showed the designer (or developer) twice: under the title, and again in the details list. When the details list already names them, the line under the title is left out.
+
+## 0.9.10 (Dec 2026)
+
+- **Count your plays, hours and episodes.** Board games have **Times played**, video games have **Hours played**, and TV shows you're watching now have a **Season** next to the episode ("Season 2, episode 5"). Fill them in from the editor (each has a **+1** button), or straight from the item's page when you're signed in: **+1 play**, **+30 min / +1 hour / +2 hours**, or **Next episode / Next season**. Each one saves at once and comes with an **Undo**. Visitors see "Played 12 times" or "42 hours played" on the page and in the shelf info bar. If you give a season's episode count, Next episode moves on to the next season by itself after the last one.
+- **Stats count them too.** The Stats page now shows board game plays, hours of video games and your most-played games of each kind. A year counts what you logged that year (with the buttons, or by raising the number in the editor); All time uses the totals. TV episodes count the ones you logged as you watched, plus whole shows you finished without logging any.
+- **Your progress on friends' feeds.** When you log a play, add hours or move to the next episode, the item moves to the top of your friends' *What Your Friends Are Up To*, with a small line saying where you're at. Only for things they can already see. (In 0.9.13 this switch changed: see above.) Friends need 0.9.10 to see the line; on older copies your item still moves up the feed.
+- **Pictures in your notes.** **＋ Picture** next to *My notes* adds a picture where your cursor is. You can also paste or drop one into the box. Pictures are shrunk to at most 1600 pixels and compressed in your browser before they're uploaded, so even big phone photos only take a few hundred KB. They show on the item's page and the Journal, and in friends' feeds. Take one out of your notes and save, and it's deleted from your storage. Backups and moving your site bring them along.
+- **The shelf info bar keeps its size.** The **Size** slider on media and collection pages no longer makes the text in the slide-out info bar bigger or smaller. Its little pointer lines up with the item at every size now too.
+- **No more gap at the top on phones.** The menu lives in the round button on phones, but pages still left room under your name for the row of menu buttons computers show. Headings now sit right under the top bar, and *Edit shelves* (signed in) tucks in above the heading.
+- **Shared links keep your sort and filters, everywhere.** Copy link already kept the sort and filters on media, collection and Journal pages. Now the Friend and Media filters on the Friends page do too. Opening a link with a sort or filter in it also loads as fast as the plain page now, instead of being built from scratch every time.
+
 ## 0.9.9 (Nov 2026)
 
 - **Save a collection as a picture.** Every collection page now has **Save as image** at the bottom, like the Stats page. It makes a tall picture of that shelf in your site's colours, with every item standing cover-out on glossy shelves. A small collection gets big covers, and bigger ones shrink to fit as many as possible, in your shelf order. If a collection is too big to fit, the picture says how many it shows. On a phone it opens the share sheet.
