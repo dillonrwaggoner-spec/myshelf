@@ -1,6 +1,6 @@
 // "Save as image" on a collection page: a 1080×1350 picture of the collection, every item standing with its
 // cover facing out on glossy shelves, as many as fit. Drawn in the browser in the site's colours, like the
-// year-in-review picture (year-card.js) and the link-preview card (share-card.js).
+// link-preview card (share-card.js).
 import { TYPES, isVinyl } from './types.js';
 
 export const SHELF_CARD_W = 1080;
@@ -82,7 +82,7 @@ function clip(ctx, text, maxW) {
 }
 
 /** A cover with no picture: the type's colour with the title on it, like the shelves draw it. */
-function placeholder(ctx, it, x, y, w, h) {
+export function placeholder(ctx, it, x, y, w, h) {
   const base = (TYPES[it.ty] || TYPES.book).color;
   const g = ctx.createLinearGradient(x, y, x + w, y + h);
   g.addColorStop(0, base);
